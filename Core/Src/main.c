@@ -117,7 +117,6 @@ void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
 void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
 {
     if (hspi != &hspi3) return;
-
     CS_H();
 
     // Ensure transaction fully ended
@@ -145,7 +144,6 @@ bool tle_read_start_dma(void)
 
     const uint16_t len = sizeof(pkt) / sizeof(uint16_t);
 
-
     reg_word = (UINT16_C(1)    << 15) |   // RW=Read
                (UINT16_C(0x0)  << 11) |   // Lock
                (UINT16_C(0x0)  << 10) |   // UPD=Buffer
@@ -155,7 +153,6 @@ bool tle_read_start_dma(void)
     tle_state = TLE_TX;
     SPI_1LINE_TX(&hspi3);
     CS_L();
-
 
     // 16-bit SPI => Size=1 sends one 16-bit word
     if (HAL_SPI_Transmit_DMA(&hspi3, (uint8_t*)&reg_word, 1) != HAL_OK) {
@@ -277,12 +274,13 @@ int main(void)
 	         tle_state = TLE_IDLE;
 	         // same masking you already do
 
-	         uint16_t angle =(pkt.angle & 0x7fff)<<1;
+	         uint16_t angle = pkt.angle & 0x7fff;
+
 	         uint16_t speed = pkt.speed & 0x7fff;
 	         uint16_t rev   = pkt.revolutions & 0x01ff;
 	         uint32_t absolute_position = ((uint32_t)rev << 15) | angle;
 
-	         printf("angle= %u\r\n", angle);
+	         printf("angle= %u, safety word: %04x\r\n", angle, (pkt.safety & 0x7000));
 	     }
 
 	     if (tle_state == TLE_ERR) {
